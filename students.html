@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Students — CCC Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item active" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Student Directory</h2><p>All 100 students — Both CCA Sessions</p></div>
+      <div class="topbar-right"><span class="top-badge">📋 100 Students</span></div>
+    </div>
+    <div class="content">
+
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;">
+        <div style="padding:13px 15px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);animation:slideUp 0.4s ease both;">
+          <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Showing</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--teal);" id="mTotal">100</div>
+        </div>
+        <div style="padding:13px 15px;border-radius:12px;background:var(--green-light);border:1px solid rgba(22,163,74,0.2);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.05s ease both;">
+          <div style="font-size:0.6rem;color:var(--green);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Pass ✅</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green);" id="mPass">—</div>
+        </div>
+        <div style="padding:13px 15px;border-radius:12px;background:var(--red-light);border:1px solid rgba(220,38,38,0.2);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.1s ease both;">
+          <div style="font-size:0.6rem;color:var(--red);text-transform:uppercase;letter-spacing:1px;font-weight:700;">NQ / Below 50%</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--red);" id="mNQ">—</div>
+        </div>
+        <div style="padding:13px 15px;border-radius:12px;background:var(--purple-light);border:1px solid rgba(124,58,237,0.2);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.15s ease both;">
+          <div style="font-size:0.6rem;color:var(--purple);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Female</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--purple);" id="mFem">—</div>
+        </div>
+        <div style="padding:13px 15px;border-radius:12px;background:var(--amber-light);border:1px solid rgba(217,119,6,0.2);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.2s ease both;">
+          <div style="font-size:0.6rem;color:var(--amber);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Placed 💼</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--amber);" id="mPlaced">—</div>
+        </div>
+      </div>
+
+      <div class="filter-bar" style="animation:slideUp 0.4s 0.1s ease both;">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="searchBox" placeholder="Search name or BMS ID..." oninput="applyFilters()"/>
+        </div>
+        <div class="chip active" data-grp="ses" onclick="setFilter('session','all',this)">All</div>
+        <div class="chip" data-grp="ses" onclick="setFilter('session',\"Apr'25-Sep'25\",this)">Apr–Sep '25</div>
+        <div class="chip" data-grp="ses" onclick="setFilter('session',\"Oct'25-Mar'26\",this)">Oct '25–Mar '26</div>
+        <div class="chip amber" data-grp="bat" onclick="setFilter('batch','all',this)">All Batches</div>
+        <div class="chip amber" data-grp="bat" onclick="setFilter('batch','Batch 1',this)">B1</div>
+        <div class="chip amber" data-grp="bat" onclick="setFilter('batch','Batch 2',this)">B2</div>
+        <div class="chip amber" data-grp="bat" onclick="setFilter('batch','Batch 3',this)">B3</div>
+        <div class="chip amber" data-grp="bat" onclick="setFilter('batch','Batch 4',this)">B4</div>
+        <div class="chip" data-grp="prog" onclick="setFilter('prog','all',this)">All Programs</div>
+        <div class="chip" data-grp="prog" onclick="setFilter('prog','Youth',this)">Youth</div>
+        <div class="chip" data-grp="prog" onclick="setFilter('prog','School',this)">School</div>
+      </div>
+
+      <div class="table-wrap" style="animation:slideUp 0.4s 0.2s ease both;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Student</th><th>BMS ID</th><th>Batch · Time</th>
+              <th>Program</th><th>Session</th><th>Grade</th><th>Score %</th>
+              <th>Placement</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Student Profile</div>
+      <button class="btn btn-outline" onclick="closeModal()" style="padding:5px 12px;">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+let filters={session:'all',batch:'all',prog:'all'};
+
+function setFilter(key,val,el){
+  filters[key]=val;
+  const grp=el.getAttribute('data-grp');
+  document.querySelectorAll(`.chip[data-grp="${grp}"]`).forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters(){
+  let list=STUDENTS;
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  if(q) list=list.filter(s=>s.name.toLowerCase().includes(q)||s.bmsId.toLowerCase().includes(q));
+  if(filters.session!=='all') list=list.filter(s=>s.session===filters.session);
+  if(filters.batch!=='all') list=list.filter(s=>s.batch===filters.batch);
+  if(filters.prog!=='all') list=list.filter(s=>s.program===filters.prog);
+  renderTable(list);
+}
+
+function renderTable(list){
+  const tb=document.getElementById('studentBody');
+  tb.innerHTML='';
+  if(!list.length){
+    tb.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text2);">No students found 😔</td></tr>`;
+    return;
+  }
+  list.forEach((s,i)=>{
+    const g=getGrade(s.marks,s);
+    const pct=getPct(s.marks,s);
+    const pl=getPlacement(s.bmsId);
+    const maxM=getMaxMarks(s);
+    const sesColor=s.session==="Apr'25-Sep'25"?'var(--teal)':'var(--amber)';
+    const sesBg=s.session==="Apr'25-Sep'25"?'var(--teal-light)':'var(--amber-light)';
+    tb.innerHTML+=`<tr style="animation:slideUp 0.3s ${i*0.02}s ease both;opacity:0;animation-fill-mode:forwards;">
+      <td style="color:var(--text2);font-size:0.75rem;">${i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:9px;">
+          <div style="width:32px;height:32px;border-radius:9px;background:${s.gender==='female'?'var(--purple-light)':'var(--teal-light)'};display:flex;align-items:center;justify-content:center;font-size:15px;">${s.gender==='female'?'👧':'👦'}</div>
+          <div><div style="font-weight:700;font-size:0.82rem;">${s.name}</div><div style="font-size:0.62rem;color:var(--text2);">Age ${s.age}</div></div>
+        </div>
+      </td>
+      <td style="font-size:0.7rem;color:var(--text2);font-family:monospace;">${s.bmsId.split('/').pop()}</td>
+      <td>
+        <span style="font-size:0.7rem;padding:2px 8px;border-radius:6px;background:var(--teal-light);color:var(--teal);font-weight:700;">${s.batch}</span>
+        <div style="font-size:0.6rem;color:var(--text2);margin-top:2px;">${s.batchTime}</div>
+      </td>
+      <td><span style="font-size:0.7rem;padding:2px 9px;border-radius:6px;background:${s.program==='Youth'?'var(--amber-light)':'var(--blue-light)'};color:${s.program==='Youth'?'var(--amber)':'var(--blue)'};font-weight:700;">${s.program}</span></td>
+      <td><span style="font-size:0.68rem;padding:2px 9px;border-radius:6px;background:${sesBg};color:${sesColor};font-weight:700;">${s.session==="Apr'25-Sep'25"?"Apr–Sep":"Oct–Mar"}</span></td>
+      <td><span class="grade-pill" style="background:${g.bg};color:${g.color};">${g.grade}</span></td>
+      <td>
+        <div style="font-size:0.78rem;font-weight:700;color:${pct>=50?'var(--green)':'var(--red)'};">${pct}%</div>
+        <div style="font-size:0.6rem;color:var(--text2);">${getTotal(s.marks)}/${maxM}</div>
+      </td>
+      <td>${pl?`<span class="placed-tag">💼 Placed</span>`:'<span style="color:var(--text3);font-size:0.75rem;">—</span>'}</td>
+      <td><button class="btn btn-outline" style="font-size:0.7rem;padding:4px 10px;" onclick="openModal(${s.id})">View</button></td>
+    </tr>`;
+  });
+
+  document.getElementById('mTotal').textContent=list.length;
+  document.getElementById('mPass').textContent=list.filter(s=>getPct(s.marks,s)>=50).length;
+  document.getElementById('mNQ').textContent=list.filter(s=>getPct(s.marks,s)<50).length;
+  document.getElementById('mFem').textContent=list.filter(s=>s.gender==='female').length;
+  document.getElementById('mPlaced').textContent=list.filter(s=>getPlacement(s.bmsId)).length;
+}
+
+function openModal(id){
+  const s=STUDENTS.find(x=>x.id===id);
+  const g=getGrade(s.marks,s);
+  const total=getTotal(s.marks);
+  const pct=getPct(s.marks,s);
+  const rank=getRank(id);
+  const pl=getPlacement(s.bmsId);
+  const maxB=getMaxBreakdown(s);
+
+  document.getElementById('modalTitle').textContent=`${s.gender==='female'?'👧':'👦'} ${s.name}`;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="info-grid" style="margin-bottom:14px;">
+      <div class="info-item"><div class="info-label">BMS ID</div><div class="info-value" style="font-size:0.72rem;color:var(--teal);">${s.bmsId}</div></div>
+      <div class="info-item"><div class="info-label">Father's Name</div><div class="info-value">${s.fatherName||'—'}</div></div>
+      <div class="info-item"><div class="info-label">Phone</div><div class="info-value">${s.phone}</div></div>
+      <div class="info-item"><div class="info-label">Qualification</div><div class="info-value">${s.qualification}</div></div>
+      <div class="info-item"><div class="info-label">Age</div><div class="info-value">${s.age} years</div></div>
+      <div class="info-item"><div class="info-label">Ambition</div><div class="info-value">${s.ambition}</div></div>
+      <div class="info-item"><div class="info-label">Program</div><div class="info-value" style="color:${s.program==='Youth'?'var(--amber)':'var(--blue)'};">${s.program}</div></div>
+      <div class="info-item"><div class="info-label">Session</div><div class="info-value" style="font-size:0.78rem;">${s.session}</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+      <div style="padding:12px;border-radius:10px;background:var(--teal-light);border:1px solid rgba(15,118,110,0.2);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--teal);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Batch</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--teal);margin-top:3px;">${s.batch}</div>
+        <div style="font-size:0.65rem;color:var(--text2);">${s.batchTime}</div>
+      </div>
+      <div style="padding:12px;border-radius:10px;background:var(--green-light);border:1px solid rgba(22,163,74,0.1);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Status</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--green);margin-top:3px;">✅ Passout</div>
+      </div>
+      <div style="padding:12px;border-radius:10px;background:${g.bg};border:1px solid rgba(0,0,0,0.06);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Grade</div>
+        <div style="font-size:1.4rem;font-weight:800;color:${g.color};margin-top:2px;">${g.grade}</div>
+        <div style="font-size:0.65rem;color:${g.color};font-weight:700;">${pct}%</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-size:0.7rem;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Exam Result · Max ${maxB.total}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+      <div style="padding:10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;">Theory</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--teal);">${s.marks.theory}</div>
+        <div style="font-size:0.6rem;color:var(--text3);">/ ${maxB.theory}</div>
+      </div>
+      <div style="padding:10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;">${maxB.practicalLabel}</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--amber);">${s.marks.practical}</div>
+        <div style="font-size:0.6rem;color:var(--text3);">/ ${maxB.practical}</div>
+      </div>
+      <div style="padding:10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;">Viva</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--purple);">${s.marks.viva}</div>
+        <div style="font-size:0.6rem;color:var(--text3);">/ ${maxB.viva}</div>
+      </div>
+      <div style="padding:10px;border-radius:9px;background:var(--teal-light);border:1px solid rgba(15,118,110,0.2);text-align:center;">
+        <div style="font-size:0.6rem;color:var(--teal);font-weight:700;">Total</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--teal);">${total}</div>
+        <div style="font-size:0.6rem;color:var(--text3);">/ ${maxB.total}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);">
+      <span style="font-size:0.78rem;font-weight:700;">Session Rank</span>
+      <span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--amber);">#${rank} of 50</span>
+    </div>
+
+    ${pl?`
+    <div class="divider"></div>
+    <div style="font-size:0.7rem;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">💼 Placement</div>
+    <div style="padding:14px;border-radius:10px;background:var(--amber-light);border:1.5px solid rgba(217,119,6,0.25);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><div style="font-size:0.62rem;color:var(--text2);font-weight:700;">Employer</div><div style="font-weight:800;">${pl.employer}</div></div>
+        <div><div style="font-size:0.62rem;color:var(--text2);font-weight:700;">Role</div><div style="font-weight:800;">${pl.role}</div></div>
+        <div><div style="font-size:0.62rem;color:var(--text2);font-weight:700;">Location</div><div style="font-weight:700;">${pl.location}</div></div>
+        <div><div style="font-size:0.62rem;color:var(--text2);font-weight:700;">Salary</div><div style="font-weight:800;color:var(--green);font-size:1rem;">₹${pl.salary.toLocaleString()}/mo</div></div>
+      </div>
+    </div>`:''}
+
+    <div style="margin-top:14px;">
+      <a href="results.html?id=${s.id}" class="btn btn-teal" style="width:100%;text-align:center;text-decoration:none;display:block;border-radius:9px;padding:10px;">📝 View Full Result Card</a>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+renderTable(STUDENTS);
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Attendance — CCC Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item active" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Attendance Manager</h2><p id="todayDate">Mark today's attendance</p></div>
+      <div class="topbar-right">
+        <button class="btn btn-teal" onclick="saveAtt()">💾 Save Attendance</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Controls -->
+      <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px;animation:slideUp 0.4s ease both;">
+        <div>
+          <div style="font-size:0.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Session</div>
+          <select class="sel" id="sesFilter" onchange="renderAttend()">
+            <option value="Apr'25-Sep'25">Apr'25 – Sep'25</option>
+            <option value="Oct'25-Mar'26">Oct'25 – Mar'26</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:0.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Batch</div>
+          <select class="sel" id="batchFilter" onchange="renderAttend()">
+            <option value="all">All Batches</option>
+            <option value="Batch 1">Batch 1 (10AM–11AM)</option>
+            <option value="Batch 2">Batch 2 (11AM–12PM)</option>
+            <option value="Batch 3">Batch 3 (12PM–1PM)</option>
+            <option value="Batch 4">Batch 4 (2PM–3PM)</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <button class="btn btn-teal" onclick="markAll(true)">✅ All Present</button>
+          <button class="btn btn-outline" onclick="markAll(false)" style="color:var(--red);border-color:rgba(220,38,38,0.3);">❌ All Absent</button>
+        </div>
+      </div>
+
+      <!-- Stats Strip -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;animation:slideUp 0.4s 0.05s ease both;">
+        <div style="padding:16px 18px;border-radius:12px;background:var(--green-light);border:1.5px solid rgba(22,163,74,0.25);">
+          <div style="font-size:0.62rem;color:var(--green);font-weight:800;text-transform:uppercase;letter-spacing:1px;">Present</div>
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--green);" id="pCount">0</div>
+        </div>
+        <div style="padding:16px 18px;border-radius:12px;background:var(--red-light);border:1.5px solid rgba(220,38,38,0.25);">
+          <div style="font-size:0.62rem;color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:1px;">Absent</div>
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--red);" id="aCount">0</div>
+        </div>
+        <div style="padding:16px 18px;border-radius:12px;background:var(--teal-light);border:1.5px solid rgba(15,118,110,0.25);">
+          <div style="font-size:0.62rem;color:var(--teal);font-weight:800;text-transform:uppercase;letter-spacing:1px;">Percentage</div>
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--teal);" id="pPct">0%</div>
+        </div>
+      </div>
+
+      <!-- Attendance Cards Grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;" id="attGrid"></div>
+
+      <!-- Calendar -->
+      <div class="card" style="margin-top:20px;animation:slideUp 0.4s 0.3s ease both;">
+        <div class="card-head">
+          <div><div class="card-title">📅 Monthly Calendar — March 2026</div><div class="card-sub">Individual student attendance overview</div></div>
+          <select class="sel" id="calSel" onchange="renderCal()" style="width:200px;"></select>
+        </div>
+        <div style="font-size:0.68rem;color:var(--text2);font-weight:700;margin-bottom:8px;">
+          SUN &nbsp; MON &nbsp; TUE &nbsp; WED &nbsp; THU &nbsp; FRI &nbsp; SAT
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+        <div style="display:flex;gap:16px;margin-top:12px;font-size:0.7rem;color:var(--text2);">
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--green-light);border:1px solid rgba(22,163,74,0.3);display:inline-block;"></span>Present</span>
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--red-light);border:1px solid rgba(220,38,38,0.3);display:inline-block;"></span>Absent</span>
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--bg2);border:1px solid var(--border);display:inline-block;"></span>Holiday/Sunday</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Attendance saved successfully!</div>
+
+<script src="data.js"></script>
+<script>
+const now = new Date();
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const days2 = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+document.getElementById('todayDate').textContent = `${days2[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+const attendance = {};
+STUDENTS.forEach(s => { attendance[s.id] = true; });
+
+function getFiltered() {
+  const ses = document.getElementById('sesFilter').value;
+  const bat = document.getElementById('batchFilter').value;
+  let list = STUDENTS.filter(s => s.session === ses);
+  if (bat !== 'all') list = list.filter(s => s.batch === bat);
+  return list;
+}
+
+function updateStats(list) {
+  const p = list.filter(s => attendance[s.id]).length;
+  document.getElementById('pCount').textContent = p;
+  document.getElementById('aCount').textContent = list.length - p;
+  document.getElementById('pPct').textContent = list.length ? Math.round(p/list.length*100)+'%' : '0%';
+}
+
+function renderAttend() {
+  const list = getFiltered();
+  const grid = document.getElementById('attGrid');
+  grid.innerHTML = '';
+  list.forEach((s, i) => {
+    const isP = attendance[s.id];
+    grid.innerHTML += `<div id="card-${s.id}" style="padding:14px 16px;border-radius:13px;background:var(--surface);border:1.5px solid ${isP?'rgba(22,163,74,0.3)':'rgba(220,38,38,0.3)'};box-shadow:var(--shadow-sm);transition:all 0.2s;animation:slideUp 0.35s ${i*0.02}s ease both;opacity:0;animation-fill-mode:forwards;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;">
+        <div style="width:36px;height:36px;border-radius:9px;background:${isP?'var(--green-light)':'var(--red-light)'};display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">${s.gender==='female'?'👧':'👦'}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+          <div style="font-size:0.62rem;color:var(--text2);">${s.batch} · ${s.batchTime}</div>
+        </div>
+      </div>
+      <div class="att-tog">
+        <button class="att-btn p ${isP?'active':''}" id="pb-${s.id}" onclick="setAtt(${s.id},true)">✅ Present</button>
+        <button class="att-btn a ${!isP?'active':''}" id="ab-${s.id}" onclick="setAtt(${s.id},false)">❌ Absent</button>
+      </div>
+    </div>`;
+  });
+  updateStats(list);
+}
+
+function setAtt(id, val) {
+  attendance[id] = val;
+  const card = document.getElementById('card-'+id);
+  card.style.borderColor = val ? 'rgba(22,163,74,0.3)' : 'rgba(220,38,38,0.3)';
+  document.getElementById('pb-'+id).classList.toggle('active', val);
+  document.getElementById('ab-'+id).classList.toggle('active', !val);
+  updateStats(getFiltered());
+}
+
+function markAll(val) {
+  getFiltered().forEach(s => { attendance[s.id] = val; });
+  renderAttend();
+}
+
+function saveAtt() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function renderCal() {
+  const sid = parseInt(document.getElementById('calSel').value);
+  const sundays = [1,8,15,22,29];
+  const absentDays = [3,10,17,24];
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  // March 2026 starts on Sunday (day 0 offset = 0)
+  for(let d=1;d<=31;d++){
+    let cls = sundays.includes(d) ? 'holiday' : absentDays.includes(d) ? 'absent' : 'present';
+    grid.innerHTML += `<div class="cal-dot ${cls}" title="${d} March 2026">${d}</div>`;
+  }
+}
+
+// Populate cal select
+const cs = document.getElementById('calSel');
+STUDENTS.slice(0,50).forEach(s => { cs.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
+
+renderAttend();
+renderCal();
+</script>
+</body>
+</html>

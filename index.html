@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>CCC Dashboard — Literacy India</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item active" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Dashboard Overview</h2><p id="dateStr">Loading...</p></div>
+      <div class="topbar-right"><span class="top-badge">🏫 Chhaprauli Community Centre</span></div>
+    </div>
+    <div class="content">
+
+      <div style="padding:18px 22px;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0d9488);color:#fff;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(15,118,110,0.3);animation:slideUp 0.4s ease both;">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;">Welcome Back! 👋</div>
+          <div style="font-size:0.78rem;opacity:0.85;margin-top:3px;">CCA Professional Course — Both Sessions Complete · 100 Students</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.68rem;opacity:0.7;text-transform:uppercase;letter-spacing:1px;">Sessions</div>
+          <div style="font-weight:800;font-size:0.88rem;">Apr'25–Sep'25 &nbsp;|&nbsp; Oct'25–Mar'26</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card d1" style="--c:var(--teal);--c-bg:var(--teal-light);">
+          <div class="stat-top"><div class="stat-icon">👥</div><span class="stat-trend neu">2 Sessions</span></div>
+          <div class="stat-val" id="s1">0</div><div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card d2" style="--c:var(--green);--c-bg:var(--green-light);">
+          <div class="stat-top"><div class="stat-icon">🎓</div><span class="stat-trend up">Completed</span></div>
+          <div class="stat-val" id="s2">0</div><div class="stat-label">Passout Students</div>
+        </div>
+        <div class="stat-card d3" style="--c:var(--amber);--c-bg:var(--amber-light);">
+          <div class="stat-top"><div class="stat-icon">💼</div><span class="stat-trend up">Placed</span></div>
+          <div class="stat-val" id="s3">0</div><div class="stat-label">Placement Done</div>
+        </div>
+        <div class="stat-card d4" style="--c:var(--blue);--c-bg:var(--blue-light);">
+          <div class="stat-top"><div class="stat-icon">📊</div><span class="stat-trend up">Overall</span></div>
+          <div class="stat-val" id="s4">0%</div><div class="stat-label">Pass Rate</div>
+        </div>
+      </div>
+
+      <!-- Session Comparison -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+        <div style="padding:14px 18px;border-radius:13px;background:var(--surface);border:1.5px solid rgba(15,118,110,0.3);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.1s ease both;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span style="font-size:0.7rem;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:1px;">🟢 Apr'25 – Sep'25</span>
+            <span style="margin-left:auto;font-size:0.65rem;padding:2px 8px;border-radius:20px;background:var(--teal-light);color:var(--teal);font-weight:700;">Max 130</span>
+          </div>
+          <div style="display:flex;gap:20px;">
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--teal);">50</div><div style="font-size:0.65rem;color:var(--text2);">Students</div></div>
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green);" id="b1pass">—</div><div style="font-size:0.65rem;color:var(--text2);">Pass Rate</div></div>
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--amber);" id="b1avg">—</div><div style="font-size:0.65rem;color:var(--text2);">Avg %</div></div>
+          </div>
+        </div>
+        <div style="padding:14px 18px;border-radius:13px;background:var(--surface);border:1.5px solid rgba(217,119,6,0.3);box-shadow:var(--shadow-sm);animation:slideUp 0.4s 0.15s ease both;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span style="font-size:0.7rem;font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:1px;">🟠 Oct'25 – Mar'26</span>
+            <span style="margin-left:auto;font-size:0.65rem;padding:2px 8px;border-radius:20px;background:var(--amber-light);color:var(--amber);font-weight:700;">Max 150</span>
+          </div>
+          <div style="display:flex;gap:20px;">
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--amber);">50</div><div style="font-size:0.65rem;color:var(--text2);">Students</div></div>
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green);" id="b2pass">—</div><div style="font-size:0.65rem;color:var(--text2);">Pass Rate</div></div>
+            <div><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--teal);" id="b2avg">—</div><div style="font-size:0.65rem;color:var(--text2);">Avg %</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px;">
+        <div class="card d1">
+          <div class="card-head"><div><div class="card-title">📊 Grade Distribution — All 100 Students</div><div class="card-sub">Both sessions combined</div></div></div>
+          <div style="height:220px;"><canvas id="gradeBar"></canvas></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">🥧 Program Split</div><div class="card-sub">Youth vs School</div></div></div>
+          <div style="height:180px;"><canvas id="programPie"></canvas></div>
+          <div id="programLeg" style="display:flex;gap:12px;margin-top:10px;font-size:0.72rem;color:var(--text2);"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+        <div class="card d1">
+          <div class="card-head"><div><div class="card-title">👥 Batch Enrollment</div><div class="card-sub">Both sessions per batch</div></div></div>
+          <div style="height:200px;"><canvas id="batchBar"></canvas></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">💰 Salary Range</div><div class="card-sub">Placed students monthly salary</div></div></div>
+          <div style="height:200px;"><canvas id="salaryBar"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <div class="card d1">
+          <div class="card-head">
+            <div><div class="card-title">🏆 Top Performers</div><div class="card-sub">By percentage — both sessions</div></div>
+            <a href="results.html" style="font-size:0.72rem;color:var(--teal);font-weight:700;text-decoration:none;">View All →</a>
+          </div>
+          <div id="topList"></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head">
+            <div><div class="card-title">💼 Recent Placements</div><div class="card-sub">Students currently working</div></div>
+            <a href="placement.html" style="font-size:0.72rem;color:var(--amber);font-weight:700;text-decoration:none;">View All →</a>
+          </div>
+          <div id="placedList"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D=new Date();
+const ds=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ms=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+document.getElementById("dateStr").textContent=`${ds[D.getDay()]}, ${D.getDate()} ${ms[D.getMonth()]} ${D.getFullYear()}`;
+
+function countUp(el,target,sfx=""){
+  let v=0;const step=target/50;
+  const t=setInterval(()=>{v+=step;if(v>=target){el.textContent=Math.round(target)+sfx;clearInterval(t);}else el.textContent=Math.round(v)+sfx;},18);
+}
+
+const ses1=STUDENTS.filter(s=>s.session==="Apr'25-Sep'25");
+const ses2=STUDENTS.filter(s=>s.session==="Oct'25-Mar'26");
+const allPass=STUDENTS.filter(s=>s.status==="Passout");
+const placed=Object.keys(PLACEMENT_DATA).length;
+const overallPass=Math.round(allPass.filter(s=>getPct(s.marks,s)>=50).length/allPass.length*100);
+
+setTimeout(()=>countUp(document.getElementById("s1"),100),100);
+setTimeout(()=>countUp(document.getElementById("s2"),100),200);
+setTimeout(()=>countUp(document.getElementById("s3"),placed),300);
+setTimeout(()=>countUp(document.getElementById("s4"),overallPass,"%"),400);
+
+document.getElementById("b1pass").textContent=Math.round(ses1.filter(s=>getPct(s.marks,s)>=50).length/ses1.length*100)+"%";
+document.getElementById("b2pass").textContent=Math.round(ses2.filter(s=>getPct(s.marks,s)>=50).length/ses2.length*100)+"%";
+document.getElementById("b1avg").textContent=Math.round(ses1.reduce((a,s)=>a+getPct(s.marks,s),0)/ses1.length)+"%";
+document.getElementById("b2avg").textContent=Math.round(ses2.reduce((a,s)=>a+getPct(s.marks,s),0)/ses2.length)+"%";
+
+Chart.defaults.font.family="'Nunito',sans-serif";
+Chart.defaults.color="#64748b";
+
+// Grade Bar
+const grades={"A+":0,"A":0,"B+":0,"B":0,"C":0,"NQ":0};
+allPass.forEach(s=>{grades[getGrade(s.marks,s).grade]++;});
+const gColors={"A+":"#0f766e","A":"#0369a1","B+":"#7c3aed","B":"#d97706","C":"#c2410c","NQ":"#dc2626"};
+const gKeys=Object.keys(grades).filter(k=>grades[k]>0);
+new Chart(document.getElementById("gradeBar").getContext("2d"),{
+  type:"bar",
+  data:{labels:gKeys,datasets:[{label:"Students",data:gKeys.map(k=>grades[k]),backgroundColor:gKeys.map(k=>gColors[k]+"cc"),borderRadius:8,borderSkipped:false,borderColor:gKeys.map(k=>gColors[k]),borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} students (${Math.round(c.raw/100*100)}%)`}}},scales:{x:{grid:{display:false},ticks:{font:{weight:'700'}}},y:{grid:{color:"rgba(0,0,0,0.04)"}}}}
+});
+
+// Program Pie
+const youth=STUDENTS.filter(s=>s.program==="Youth").length;
+const school=STUDENTS.filter(s=>s.program==="School").length;
+new Chart(document.getElementById("programPie").getContext("2d"),{
+  type:"doughnut",
+  data:{labels:["Youth","School"],datasets:[{data:[youth,school],backgroundColor:["#0f766e","#d97706"],borderWidth:3,borderColor:"#fff"}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{display:false}}}
+});
+document.getElementById("programLeg").innerHTML=
+  `<span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#0f766e;display:inline-block;"></span>Youth: ${youth}</span>
+   <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#d97706;display:inline-block;"></span>School: ${school}</span>`;
+
+// Batch Bar
+const batches=["Batch 1","Batch 2","Batch 3","Batch 4"];
+new Chart(document.getElementById("batchBar").getContext("2d"),{
+  type:"bar",
+  data:{
+    labels:batches.map(b=>b.replace("Batch ","B")),
+    datasets:[
+      {label:"Apr–Sep",data:batches.map(b=>ses1.filter(s=>s.batch===b).length),backgroundColor:"rgba(15,118,110,0.8)",borderRadius:6,borderSkipped:false},
+      {label:"Oct–Mar",data:batches.map(b=>ses2.filter(s=>s.batch===b).length),backgroundColor:"rgba(217,119,6,0.8)",borderRadius:6,borderSkipped:false}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"top",labels:{boxWidth:10,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{grid:{color:"rgba(0,0,0,0.04)"}}}}
+});
+
+// Salary Bar
+const pl_list=Object.entries(PLACEMENT_DATA);
+new Chart(document.getElementById("salaryBar").getContext("2d"),{
+  type:"bar",
+  data:{
+    labels:pl_list.map(([bms])=>{const s=STUDENTS.find(x=>x.bmsId===bms);return s?s.name.split(" ")[0]:"?";}),
+    datasets:[{label:"Salary",data:pl_list.map(([,p])=>p.salary),backgroundColor:"rgba(217,119,6,0.75)",borderColor:"#d97706",borderWidth:1.5,borderRadius:6,borderSkipped:false}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`₹${c.raw.toLocaleString()}/month`}}},scales:{x:{grid:{color:"rgba(0,0,0,0.04)"},ticks:{callback:v=>`₹${v/1000}k`}},y:{grid:{display:false},ticks:{font:{size:9}}}}}
+});
+
+// Top 5 by pct
+const top5=[...allPass].sort((a,b)=>getPct(b.marks,b)-getPct(a.marks,a)).slice(0,5);
+const medals=["🥇","🥈","🥉","④","⑤"];
+const tl=document.getElementById("topList");
+top5.forEach((s,i)=>{
+  const g=getGrade(s.marks,s);
+  tl.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:${i<4?"1px solid var(--border)":"none"};">
+    <span style="font-size:18px;min-width:24px;">${medals[i]}</span>
+    <div style="flex:1;">
+      <div style="font-size:0.82rem;font-weight:700;">${s.gender==="female"?"👧":"👦"} ${s.name}</div>
+      <div style="font-size:0.65rem;color:var(--text2);">${s.session.replace("'25","'25").replace("'26","'26")} · ${s.batch}</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="grade-pill" style="background:${g.bg};color:${g.color};">${g.grade}</span>
+      <div style="font-size:0.68rem;color:var(--text2);margin-top:2px;">${getPct(s.marks,s)}% (${getTotal(s.marks)}/${getMaxMarks(s)})</div>
+    </div>
+  </div>`;
+});
+
+// Placed
+const plEl=document.getElementById("placedList");
+Object.entries(PLACEMENT_DATA).slice(0,5).forEach(([bms,p],i)=>{
+  const s=STUDENTS.find(x=>x.bmsId===bms);
+  if(!s) return;
+  plEl.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:${i<4?"1px solid var(--border)":"none"};">
+    <div style="width:34px;height:34px;border-radius:9px;background:var(--amber-light);display:flex;align-items:center;justify-content:center;font-size:16px;">${s.gender==="female"?"👧":"👦"}</div>
+    <div style="flex:1;"><div style="font-size:0.82rem;font-weight:700;">${s.name}</div><div style="font-size:0.65rem;color:var(--text2);">${p.employer} · ${p.role}</div></div>
+    <div style="text-align:right;"><div style="font-size:0.82rem;font-weight:800;color:var(--green);">₹${p.salary.toLocaleString()}</div><div style="font-size:0.62rem;color:var(--text2);">/month</div></div>
+  </div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Performance — CCC Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item active" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Performance Analytics</h2><p>All 100 students — Both sessions compared</p></div>
+      <div class="topbar-right">
+        <select class="sel" id="sesFilt" onchange="rebuildCharts()">
+          <option value="all">Both Sessions</option>
+          <option value="Apr'25-Sep'25">Apr'25 – Sep'25</option>
+          <option value="Oct'25-Mar'26">Oct'25 – Mar'26</option>
+        </select>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="stats-row" style="margin-bottom:20px;">
+        <div class="stat-card d1" style="--c:var(--teal);--c-bg:var(--teal-light);">
+          <div class="stat-top"><div class="stat-icon">👥</div><span class="stat-trend neu" id="stLabel">Both</span></div>
+          <div class="stat-val" id="stCount">100</div><div class="stat-label">Students Analysed</div>
+        </div>
+        <div class="stat-card d2" style="--c:var(--amber);--c-bg:var(--amber-light);">
+          <div class="stat-top"><div class="stat-icon">📊</div><span class="stat-trend neu">Avg</span></div>
+          <div class="stat-val" id="avgPct">—</div><div class="stat-label">Average Percentage</div>
+        </div>
+        <div class="stat-card d3" style="--c:var(--green);--c-bg:var(--green-light);">
+          <div class="stat-top"><div class="stat-icon">✅</div><span class="stat-trend up">≥50%</span></div>
+          <div class="stat-val" id="passRate">—</div><div class="stat-label">Pass Rate</div>
+        </div>
+        <div class="stat-card d4" style="--c:var(--purple);--c-bg:var(--purple-light);">
+          <div class="stat-top"><div class="stat-icon">🏆</div><span class="stat-trend up">A+</span></div>
+          <div class="stat-val" id="apCount">—</div><div class="stat-label">A+ Grade Students</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px;">
+        <div class="card d1">
+          <div class="card-head"><div><div class="card-title">📊 Score Distribution (% marks)</div><div class="card-sub">All students sorted by percentage</div></div></div>
+          <div style="height:240px;"><canvas id="allBar"></canvas></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">🔄 Session Comparison</div><div class="card-sub">Apr-Sep vs Oct-Mar (by %)</div></div></div>
+          <div style="height:240px;"><canvas id="sesComp"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+        <div class="card d1">
+          <div class="card-head"><div><div class="card-title">👦👧 Gender Performance</div><div class="card-sub">Average percentage by gender</div></div></div>
+          <div style="height:200px;"><canvas id="genderChart"></canvas></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">🎓 Youth vs School</div><div class="card-sub">Program-wise avg percentage</div></div></div>
+          <div style="height:200px;"><canvas id="progChart"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <div class="card d1">
+          <div class="card-head">
+            <div><div class="card-title">🏆 Leaderboard</div><div class="card-sub">Ranked by percentage</div></div>
+          </div>
+          <div id="leaderboard" style="max-height:320px;overflow-y:auto;"></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">📋 Grade Summary</div><div class="card-sub">Count per grade</div></div></div>
+          <div id="gradeSummary"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+Chart.defaults.font.family="'Nunito',sans-serif";
+Chart.defaults.color="#64748b";
+
+let charts={};
+
+function getFiltered(){
+  const ses=document.getElementById('sesFilt').value;
+  if(ses==='all') return STUDENTS;
+  return STUDENTS.filter(s=>s.session===ses);
+}
+
+function rebuildCharts(){
+  Object.values(charts).forEach(c=>{ try{c.destroy();}catch(e){} });
+  charts={};
+  buildAll();
+}
+
+function buildAll(){
+  const list=getFiltered();
+  document.getElementById('stCount').textContent=list.length;
+  document.getElementById('avgPct').textContent=Math.round(list.reduce((a,s)=>a+getPct(s.marks,s),0)/list.length)+'%';
+  document.getElementById('passRate').textContent=Math.round(list.filter(s=>getPct(s.marks,s)>=50).length/list.length*100)+'%';
+  document.getElementById('apCount').textContent=list.filter(s=>getGrade(s.marks,s).grade==='A+').length;
+
+  // All bar
+  const sorted=[...list].sort((a,b)=>getPct(b.marks,b)-getPct(a.marks,a));
+  charts.allBar=new Chart(document.getElementById('allBar').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:sorted.map(s=>s.name.split(' ')[0]),
+      datasets:[{label:'%',data:sorted.map(s=>getPct(s.marks,s)),backgroundColor:sorted.map(s=>{
+        const p=getPct(s.marks,s);
+        return p>90?'rgba(15,118,110,0.8)':p>80?'rgba(3,105,161,0.8)':p>70?'rgba(124,58,237,0.8)':p>60?'rgba(217,119,6,0.8)':p>50?'rgba(194,65,12,0.8)':'rgba(220,38,38,0.8)';
+      }),borderRadius:5,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw}%`}}},scales:{x:{grid:{display:false},ticks:{font:{size:8},maxRotation:60}},y:{min:40,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // Session comparison
+  const s1=STUDENTS.filter(s=>s.session==="Apr'25-Sep'25");
+  const s2=STUDENTS.filter(s=>s.session==="Oct'25-Mar'26");
+  const batches=['Batch 1','Batch 2','Batch 3','Batch 4'];
+  charts.sesComp=new Chart(document.getElementById('sesComp').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:batches.map(b=>b.replace('Batch ','B')),
+      datasets:[
+        {label:"Apr–Sep (avg %)",data:batches.map(b=>{const bl=s1.filter(x=>x.batch===b);return bl.length?Math.round(bl.reduce((a,x)=>a+getPct(x.marks,x),0)/bl.length):0;}),backgroundColor:'rgba(15,118,110,0.75)',borderRadius:7,borderSkipped:false},
+        {label:"Oct–Mar (avg %)",data:batches.map(b=>{const bl=s2.filter(x=>x.batch===b);return bl.length?Math.round(bl.reduce((a,x)=>a+getPct(x.marks,x),0)/bl.length):0;}),backgroundColor:'rgba(217,119,6,0.75)',borderRadius:7,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{min:50,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // Gender
+  const males=list.filter(s=>s.gender==='male');
+  const females=list.filter(s=>s.gender==='female');
+  charts.gender=new Chart(document.getElementById('genderChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Avg Theory %','Avg Project/Prac %','Avg Viva %','Avg Overall %'],
+      datasets:[
+        {label:`👦 Male (${males.length})`,data:[
+          Math.round(males.reduce((a,s)=>a+s.marks.theory/100*100,0)/males.length),
+          Math.round(males.reduce((a,s)=>a+s.marks.practical/getMaxBreakdown(s).practical*100,0)/males.length),
+          Math.round(males.reduce((a,s)=>a+s.marks.viva/getMaxBreakdown(s).viva*100,0)/males.length),
+          Math.round(males.reduce((a,s)=>a+getPct(s.marks,s),0)/males.length)
+        ],backgroundColor:'rgba(3,105,161,0.75)',borderRadius:6,borderSkipped:false},
+        {label:`👧 Female (${females.length})`,data:[
+          Math.round(females.reduce((a,s)=>a+s.marks.theory/100*100,0)/females.length),
+          Math.round(females.reduce((a,s)=>a+s.marks.practical/getMaxBreakdown(s).practical*100,0)/females.length),
+          Math.round(females.reduce((a,s)=>a+s.marks.viva/getMaxBreakdown(s).viva*100,0)/females.length),
+          Math.round(females.reduce((a,s)=>a+getPct(s.marks,s),0)/females.length)
+        ],backgroundColor:'rgba(124,58,237,0.75)',borderRadius:6,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{min:50,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // Program
+  const youth=list.filter(s=>s.program==='Youth');
+  const school=list.filter(s=>s.program==='School');
+  charts.prog=new Chart(document.getElementById('progChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Avg %','Pass Rate'],
+      datasets:[
+        {label:`Youth (${youth.length})`,data:[Math.round(youth.reduce((a,s)=>a+getPct(s.marks,s),0)/youth.length),Math.round(youth.filter(s=>getPct(s.marks,s)>=50).length/youth.length*100)],backgroundColor:'rgba(217,119,6,0.75)',borderRadius:8,borderSkipped:false},
+        {label:`School (${school.length})`,data:[Math.round(school.reduce((a,s)=>a+getPct(s.marks,s),0)/school.length),Math.round(school.filter(s=>getPct(s.marks,s)>=50).length/school.length*100)],backgroundColor:'rgba(15,118,110,0.75)',borderRadius:8,borderSkipped:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{min:50,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // Leaderboard
+  const lb=document.getElementById('leaderboard');
+  lb.innerHTML='';
+  const medals=['🥇','🥈','🥉'];
+  sorted.forEach((s,i)=>{
+    const g=getGrade(s.marks,s);
+    const sesDot=s.session==="Apr'25-Sep'25"?'#0f766e':'#d97706';
+    lb.innerHTML+=`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:${i<sorted.length-1?'1px solid var(--border)':'none'};">
+      <span style="font-size:${i<3?16:11}px;min-width:22px;color:${i<3?'var(--amber)':'var(--text2)'};">${medals[i]||'#'+(i+1)}</span>
+      <span style="font-size:14px;">${s.gender==='female'?'👧':'👦'}</span>
+      <div style="flex:1;">
+        <div style="font-size:0.8rem;font-weight:700;">${s.name}</div>
+        <div style="font-size:0.6rem;color:var(--text2);">${s.batch} · <span style="color:${sesDot};font-weight:700;">${s.session==="Apr'25-Sep'25"?"Apr–Sep":"Oct–Mar"}</span></div>
+      </div>
+      <span class="grade-pill" style="background:${g.bg};color:${g.color};font-size:0.65rem;">${g.grade}</span>
+      <span style="font-size:0.82rem;font-weight:800;color:var(--teal);min-width:38px;text-align:right;">${getPct(s.marks,s)}%</span>
+    </div>`;
+  });
+
+  // Grade summary
+  const gs=document.getElementById('gradeSummary');
+  gs.innerHTML='';
+  const gmap={"A+":[],"A":[],"B+":[],"B":[],"C":[],"NQ":[]};
+  list.forEach(s=>gmap[getGrade(s.marks,s).grade].push(getPct(s.marks,s)));
+  const gColors={"A+":"var(--teal)","A":"var(--blue)","B+":"var(--purple)","B":"var(--amber)","C":"var(--red)","NQ":"var(--red)"};
+  Object.entries(gmap).filter(([,v])=>v.length>0).forEach(([grade,vals])=>{
+    const avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+    gs.innerHTML+=`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);">
+      <span class="grade-pill" style="background:${gColors[grade]}18;color:${gColors[grade]};min-width:36px;">${grade}</span>
+      <div style="flex:1;">
+        <div style="height:7px;border-radius:4px;background:var(--bg2);overflow:hidden;">
+          <div style="width:${vals.length/list.length*100}%;height:100%;border-radius:4px;background:${gColors[grade]};"></div>
+        </div>
+      </div>
+      <span style="font-size:0.78rem;font-weight:800;min-width:24px;text-align:center;">${vals.length}</span>
+      <span style="font-size:0.7rem;color:var(--text2);min-width:52px;text-align:right;">Avg ${avg}%</span>
+    </div>`;
+  });
+}
+
+buildAll();
+</script>
+</body>
+</html>

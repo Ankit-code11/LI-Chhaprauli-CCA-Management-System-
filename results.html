@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Results — CCC Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item active" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Results & Grades</h2><p>Apr'25–Sep'25 (Max:130) · Oct'25–Mar'26 (Max:150)</p></div>
+      <div class="topbar-right">
+        <button class="btn btn-teal" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;animation:slideUp 0.4s ease both;">
+        <div>
+          <div style="font-size:0.65rem;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Session</div>
+          <select class="sel" id="sesSel" onchange="populateStudents()">
+            <option value="Apr'25-Sep'25">Apr'25 – Sep'25 (Max 130)</option>
+            <option value="Oct'25-Mar'26">Oct'25 – Mar'26 (Max 150)</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:0.65rem;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Student</div>
+          <select class="sel" id="studentSel" onchange="loadResult()" style="width:250px;"></select>
+        </div>
+        <div>
+          <div style="font-size:0.65rem;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">View</div>
+          <select class="sel" id="viewMode" onchange="loadResult()">
+            <option value="individual">Individual Result Card</option>
+            <option value="all">All Students Table</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="resultArea"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+let barChart=null;
+
+function populateStudents(){
+  const ses=document.getElementById('sesSel').value;
+  const sel=document.getElementById('studentSel');
+  sel.innerHTML='';
+  STUDENTS.filter(s=>s.session===ses).forEach(s=>{
+    sel.innerHTML+=`<option value="${s.id}">${s.name} — ${s.batch}</option>`;
+  });
+  loadResult();
+}
+
+function loadResult(){
+  const mode=document.getElementById('viewMode').value;
+  const ses=document.getElementById('sesSel').value;
+  if(mode==='all') renderAllTable(ses);
+  else renderIndividual();
+}
+
+function renderIndividual(){
+  const sid=parseInt(document.getElementById('studentSel').value);
+  if(!sid) return;
+  const s=STUDENTS.find(x=>x.id===sid);
+  const g=getGrade(s.marks,s);
+  const total=getTotal(s.marks);
+  const pct=getPct(s.marks,s);
+  const rank=getRank(sid);
+  const pl=getPlacement(s.bmsId);
+  const maxB=getMaxBreakdown(s);
+  const sesColor=s.session==="Apr'25-Sep'25"?'var(--teal)':'var(--amber)';
+
+  document.getElementById('resultArea').innerHTML=`
+    <div style="border:2px solid ${sesColor};border-radius:16px;overflow:hidden;margin-bottom:18px;animation:slideUp 0.4s ease both;">
+      <div style="background:${s.session==="Apr'25-Sep'25"?'linear-gradient(135deg,var(--teal),#0d9488)':'linear-gradient(135deg,var(--amber),#b45309)'};padding:16px 22px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:0.8rem;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:2px;">Literacy India — CCA Program</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff;margin-top:3px;">Result Card · ${s.session}</div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.7);margin-top:3px;">Max Marks: Theory ${maxB.theory} + ${maxB.practicalLabel} ${maxB.practical} + Viva ${maxB.viva} = ${maxB.total}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.65rem;color:rgba(255,255,255,0.7);">Centre</div>
+          <div style="font-weight:700;color:#fff;">Chhaprauli Community Centre</div>
+        </div>
+      </div>
+      <div style="padding:18px 22px;display:flex;align-items:center;gap:16px;">
+        <div style="width:52px;height:52px;border-radius:12px;background:${s.gender==='female'?'var(--purple-light)':'var(--teal-light)'};display:flex;align-items:center;justify-content:center;font-size:24px;">${s.gender==='female'?'👧':'👦'}</div>
+        <div style="flex:1;">
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;">${s.name}</div>
+          <div style="font-size:0.72rem;color:var(--text2);margin-top:2px;">BMS: ${s.bmsId} · ${s.batch} (${s.batchTime}) · Session Rank <b style="color:${sesColor};">#${rank}/50</b></div>
+        </div>
+        <div style="text-align:center;padding:10px 18px;border-radius:12px;background:${g.bg};border:2px solid ${g.color};">
+          <div style="font-size:0.6rem;color:var(--text2);font-weight:700;">GRADE</div>
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:${g.color};">${g.grade}</div>
+          <div style="font-size:0.7rem;color:${g.color};font-weight:700;">${pct}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;animation:slideUp 0.4s 0.05s ease both;">
+      <div style="padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:center;box-shadow:var(--shadow-sm);">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;text-transform:uppercase;">Theory</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--teal);">${s.marks.theory}</div>
+        <div style="font-size:0.65rem;color:var(--text3);">out of ${maxB.theory}</div>
+      </div>
+      <div style="padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:center;box-shadow:var(--shadow-sm);">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;text-transform:uppercase;">${maxB.practicalLabel}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--amber);">${s.marks.practical}</div>
+        <div style="font-size:0.65rem;color:var(--text3);">out of ${maxB.practical}</div>
+      </div>
+      <div style="padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:center;box-shadow:var(--shadow-sm);">
+        <div style="font-size:0.6rem;color:var(--text2);font-weight:700;text-transform:uppercase;">Viva</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--purple);">${s.marks.viva}</div>
+        <div style="font-size:0.65rem;color:var(--text3);">out of ${maxB.viva}</div>
+      </div>
+      <div style="padding:14px;border-radius:12px;background:var(--teal-light);border:2px solid rgba(15,118,110,0.3);text-align:center;box-shadow:var(--shadow-sm);">
+        <div style="font-size:0.6rem;color:var(--teal);font-weight:700;text-transform:uppercase;">Total</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--teal);">${total}</div>
+        <div style="font-size:0.65rem;color:var(--text3);">out of ${maxB.total}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;animation:slideUp 0.4s 0.1s ease both;">
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">📊 Score Breakdown</div><div class="card-sub">Theory · ${maxB.practicalLabel} · Viva</div></div></div>
+        <div style="height:180px;"><canvas id="markChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">📈 Score vs Maximum</div><div class="card-sub">Percentage achieved per component</div></div></div>
+        <div style="margin-top:6px;">
+          ${[['Theory',s.marks.theory,maxB.theory,'var(--teal)'],[maxB.practicalLabel,s.marks.practical,maxB.practical,'var(--amber)'],['Viva',s.marks.viva,maxB.viva,'var(--purple)'],['Total',total,maxB.total,'var(--green)']].map(([label,val,max,color])=>`
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                <span>${label}</span><span style="color:${color};">${val}/${max} (${Math.round(val/max*100)}%)</span>
+              </div>
+              <div style="height:8px;border-radius:4px;background:var(--bg2);overflow:hidden;">
+                <div style="width:${val/max*100}%;height:100%;border-radius:4px;background:${color};"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    ${pl?`<div style="padding:14px 18px;border-radius:12px;background:var(--amber-light);border:1.5px solid rgba(217,119,6,0.3);display:flex;align-items:center;gap:14px;animation:slideUp 0.4s 0.15s ease both;">
+      <span style="font-size:24px;">💼</span>
+      <div style="flex:1;"><div style="font-weight:800;">Placed at ${pl.employer}</div><div style="font-size:0.72rem;color:var(--text2);">${pl.role} · ${pl.location}</div></div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--green);">₹${pl.salary.toLocaleString()}/mo</div>
+    </div>`:''}`;
+
+  if(barChart) barChart.destroy();
+  barChart=new Chart(document.getElementById('markChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Theory',maxB.practicalLabel,'Viva'],datasets:[{data:[s.marks.theory,s.marks.practical,s.marks.viva],backgroundColor:['rgba(15,118,110,0.8)','rgba(217,119,6,0.8)','rgba(124,58,237,0.8)'],borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}}}
+  });
+}
+
+function renderAllTable(ses){
+  const list=STUDENTS.filter(s=>s.session===ses);
+  const sorted=[...list].sort((a,b)=>getPct(b.marks,b)-getPct(a.marks,a));
+  const maxB=getMaxBreakdown(list[0]);
+  const avgTh=Math.round(list.reduce((a,s)=>a+s.marks.theory,0)/list.length);
+  const avgPr=Math.round(list.reduce((a,s)=>a+s.marks.practical,0)/list.length);
+  const avgVi=Math.round(list.reduce((a,s)=>a+s.marks.viva,0)/list.length);
+  const avgTo=Math.round(list.reduce((a,s)=>a+getTotal(s.marks),0)/list.length);
+  const avgPc=Math.round(list.reduce((a,s)=>a+getPct(s.marks,s),0)/list.length);
+
+  document.getElementById('resultArea').innerHTML=`
+    <div style="padding:10px 16px;border-radius:10px;margin-bottom:14px;background:${ses==="Apr'25-Sep'25"?'var(--teal-light)':'var(--amber-light)'};border:1px solid ${ses==="Apr'25-Sep'25"?'rgba(15,118,110,0.2)':'rgba(217,119,6,0.2)'};font-size:0.78rem;font-weight:700;color:${ses==="Apr'25-Sep'25"?'var(--teal)':'var(--amber)'};">
+      📋 Session: ${ses} &nbsp;·&nbsp; Max Marks: Theory ${maxB.theory} + ${maxB.practicalLabel} ${maxB.practical} + Viva ${maxB.viva} = ${maxB.total}
+    </div>
+    <div class="table-wrap" style="animation:slideUp 0.4s ease both;">
+      <table>
+        <thead><tr>
+          <th>Rank</th><th>Student</th><th>BMS ID</th><th>Batch</th>
+          <th style="text-align:center;">Theory/${maxB.theory}</th>
+          <th style="text-align:center;">${maxB.practicalLabel}/${maxB.practical}</th>
+          <th style="text-align:center;">Viva/${maxB.viva}</th>
+          <th style="text-align:center;">Total/${maxB.total}</th>
+          <th style="text-align:center;">%</th>
+          <th style="text-align:center;">Grade</th>
+          <th style="text-align:center;">Placed</th>
+        </tr></thead>
+        <tbody>
+          ${sorted.map((s,i)=>{
+            const g=getGrade(s.marks,s);
+            const pl=getPlacement(s.bmsId);
+            return `<tr style="animation:slideUp 0.3s ${i*0.02}s ease both;opacity:0;animation-fill-mode:forwards;">
+              <td style="font-weight:800;color:${i<3?'var(--amber)':'var(--text2)'};">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</td>
+              <td style="font-weight:700;">${s.gender==='female'?'👧':'👦'} ${s.name}</td>
+              <td style="font-size:0.68rem;color:var(--text2);font-family:monospace;">${s.bmsId.split('/').pop()}</td>
+              <td><span style="font-size:0.7rem;padding:2px 8px;border-radius:6px;background:var(--teal-light);color:var(--teal);font-weight:700;">${s.batch}</span></td>
+              <td style="text-align:center;font-weight:700;">${s.marks.theory}</td>
+              <td style="text-align:center;font-weight:700;">${s.marks.practical}</td>
+              <td style="text-align:center;font-weight:700;">${s.marks.viva}</td>
+              <td style="text-align:center;font-weight:800;color:var(--teal);font-size:1rem;">${getTotal(s.marks)}</td>
+              <td style="text-align:center;font-weight:700;color:${getPct(s.marks,s)>=50?'var(--green)':'var(--red)'};">${getPct(s.marks,s)}%</td>
+              <td style="text-align:center;"><span class="grade-pill" style="background:${g.bg};color:${g.color};">${g.grade}</span></td>
+              <td style="text-align:center;">${pl?'<span class="placed-tag">💼</span>':'<span style="color:var(--text3);">—</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">Class Average (${ses})</td>
+            <td style="text-align:center;">${avgTh}</td>
+            <td style="text-align:center;">${avgPr}</td>
+            <td style="text-align:center;">${avgVi}</td>
+            <td style="text-align:center;">${avgTo}</td>
+            <td style="text-align:center;">${avgPc}%</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>`;
+}
+
+populateStudents();
+</script>
+</body>
+</html>

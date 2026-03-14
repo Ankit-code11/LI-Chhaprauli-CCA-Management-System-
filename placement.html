@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Placement — CCC Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top"><div class="logo-icon">🏫</div><div class="logo-name">CCC Dashboard</div></div>
+      <div class="logo-sub">Literacy India · CCA Program</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div class="nav-label">Main</div>
+      <a class="nav-item" href="index.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a class="nav-item" href="students.html"><span class="nav-icon">👥</span>Students<span class="nav-badge">100</span></a>
+      <div class="nav-label">Academics</div>
+      <a class="nav-item" href="attendance.html"><span class="nav-icon">✅</span>Attendance</a>
+      <a class="nav-item" href="results.html"><span class="nav-icon">📝</span>Results</a>
+      <a class="nav-item active" href="placement.html"><span class="nav-icon">💼</span>Placement<span class="nav-badge">16</span></a>
+      <a class="nav-item" href="performance.html"><span class="nav-icon">📈</span>Performance</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="teacher-card"><div class="teacher-avi">👩‍🏫</div><div class="teacher-info"><b>Centre Admin</b><span>Chhaprauli Centre</span></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h2>Placement Record</h2><p>Students placed after course completion</p></div>
+      <div class="topbar-right"><span class="top-badge">💼 16 Students Placed</span></div>
+    </div>
+
+    <div class="content">
+
+      <!-- Stat Cards -->
+      <div class="stats-row" style="margin-bottom:20px;">
+        <div class="stat-card d1" style="--c:var(--amber);--c-bg:var(--amber-light);">
+          <div class="stat-top"><div class="stat-icon">💼</div><span class="stat-trend up">Total</span></div>
+          <div class="stat-val">16</div>
+          <div class="stat-label">Students Placed</div>
+        </div>
+        <div class="stat-card d2" style="--c:var(--green);--c-bg:var(--green-light);">
+          <div class="stat-top"><div class="stat-icon">💰</div><span class="stat-trend up">Highest</span></div>
+          <div class="stat-val">₹18K</div>
+          <div class="stat-label">Max Monthly Salary</div>
+        </div>
+        <div class="stat-card d3" style="--c:var(--teal);--c-bg:var(--teal-light);">
+          <div class="stat-top"><div class="stat-icon">📊</div><span class="stat-trend neu">Average</span></div>
+          <div class="stat-val" id="avgSal">—</div>
+          <div class="stat-label">Avg Monthly Salary</div>
+        </div>
+        <div class="stat-card d4" style="--c:var(--blue);--c-bg:var(--blue-light);">
+          <div class="stat-top"><div class="stat-icon">🏢</div><span class="stat-trend neu">Employers</span></div>
+          <div class="stat-val" id="empCount">—</div>
+          <div class="stat-label">Companies / Orgs</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:20px;">
+        <div class="card d1">
+          <div class="card-head"><div><div class="card-title">🏢 Company-wise Placements</div><div class="card-sub">Number of students per employer</div></div></div>
+          <div style="height:220px;"><canvas id="companyChart"></canvas></div>
+        </div>
+        <div class="card d2">
+          <div class="card-head"><div><div class="card-title">💰 Salary Distribution</div><div class="card-sub">Monthly salary ranges</div></div></div>
+          <div style="height:220px;"><canvas id="salaryPie"></canvas></div>
+          <div id="salPieLeg" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:0.7rem;color:var(--text2);"></div>
+        </div>
+      </div>
+
+      <!-- Placement Table -->
+      <div class="table-wrap" style="animation:slideUp 0.4s 0.2s ease both;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>BMS ID</th>
+              <th>Qualification</th>
+              <th>Employer</th>
+              <th>Role / Designation</th>
+              <th>Location</th>
+              <th style="text-align:right;">Monthly Salary</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="placeBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="font-weight:800;">Average Salary</td>
+              <td style="text-align:right;" id="avgRow">—</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const entries = Object.entries(PLACEMENT_DATA);
+const salaries = entries.map(([,p]) => p.salary);
+const avgSalary = Math.round(salaries.reduce((a,b)=>a+b,0)/salaries.length);
+const employers = [...new Set(entries.map(([,p])=>p.employer))];
+
+document.getElementById('avgSal').textContent = `₹${(avgSalary/1000).toFixed(1)}K`;
+document.getElementById('empCount').textContent = employers.length;
+document.getElementById('avgRow').textContent = `₹${avgSalary.toLocaleString()}`;
+
+// Company chart
+const empGroups = {};
+entries.forEach(([,p]) => { empGroups[p.employer] = (empGroups[p.employer]||0)+1; });
+const empColors = ['#0f766e','#d97706','#7c3aed','#0369a1','#dc2626','#16a34a','#c2410c','#b45309'];
+new Chart(document.getElementById('companyChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(empGroups),
+    datasets: [{
+      data: Object.values(empGroups),
+      backgroundColor: Object.keys(empGroups).map((_,i)=>empColors[i%empColors.length]+'cc'),
+      borderColor: Object.keys(empGroups).map((_,i)=>empColors[i%empColors.length]),
+      borderWidth: 2, borderRadius: 8, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} student${c.raw>1?'s':''}`}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:"rgba(0,0,0,0.04)"},ticks:{stepSize:1}}}
+  }
+});
+
+// Salary pie
+const salBands = {'₹0-5K':0,'₹5-10K':0,'₹10-15K':0,'₹15K+':0};
+salaries.forEach(s=>{
+  if(s<=5000) salBands['₹0-5K']++;
+  else if(s<=10000) salBands['₹5-10K']++;
+  else if(s<=15000) salBands['₹10-15K']++;
+  else salBands['₹15K+']++;
+});
+const bandColors = ['#dc2626','#d97706','#0369a1','#16a34a'];
+new Chart(document.getElementById('salaryPie').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(salBands).filter(k=>salBands[k]>0),
+    datasets: [{
+      data: Object.values(salBands).filter(v=>v>0),
+      backgroundColor: Object.keys(salBands).filter(k=>salBands[k]>0).map((_,i)=>bandColors[i]),
+      borderWidth: 3, borderColor: '#fff'
+    }]
+  },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}} }
+});
+const leg = document.getElementById('salPieLeg');
+Object.keys(salBands).filter(k=>salBands[k]>0).forEach((k,i)=>{
+  leg.innerHTML += `<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:${bandColors[i]};display:inline-block;"></span>${k}: ${salBands[k]}</span>`;
+});
+
+// Placement table
+const tb = document.getElementById('placeBody');
+entries.sort(([,a],[,b])=>b.salary-a.salary).forEach(([bms,p],i)=>{
+  const s = STUDENTS.find(x=>x.bmsId===bms);
+  if(!s) return;
+  tb.innerHTML += `<tr style="animation:slideUp 0.35s ${i*0.04}s ease both;opacity:0;animation-fill-mode:forwards;">
+    <td style="color:var(--text2);font-size:0.75rem;">${i+1}</td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:30px;height:30px;border-radius:8px;background:var(--amber-light);display:flex;align-items:center;justify-content:center;font-size:14px;">${s.gender==='female'?'👧':'👦'}</div>
+        <div>
+          <div style="font-weight:700;font-size:0.82rem;">${s.name}</div>
+          <div style="font-size:0.62rem;color:var(--text2);">${s.batch} · ${s.batchTime}</div>
+        </div>
+      </div>
+    </td>
+    <td style="font-size:0.68rem;color:var(--text2);font-family:monospace;">${bms.split('/').pop()}</td>
+    <td style="font-size:0.78rem;">${s.qualification}</td>
+    <td style="font-weight:700;font-size:0.82rem;">${p.employer}</td>
+    <td style="font-size:0.8rem;">${p.role}</td>
+    <td style="font-size:0.75rem;color:var(--text2);">${p.location}</td>
+    <td style="text-align:right;font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;color:${p.salary>=10000?'var(--green)':'var(--text)'};">₹${p.salary.toLocaleString()}</td>
+    <td><span style="font-size:0.68rem;padding:2px 9px;border-radius:20px;font-weight:700;background:${p.type==='Staff'?'var(--blue-light)':'var(--teal-light)'};color:${p.type==='Staff'?'var(--blue)':'var(--teal)'};">${p.type}</span></td>
+  </tr>`;
+});
+</script>
+</body>
+</html>
